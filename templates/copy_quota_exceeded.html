@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}今日额度已满 · {{ cfg.site_title }}{% endblock %}
+{% block body_class %}senior{% endblock %}
+{% block body %}
+<div class="max-w-md mx-auto px-4 py-16 text-center">
+  <div class="bg-white rounded-2xl shadow-lg p-10">
+    <div class="text-7xl mb-4">⏰</div>
+    <h1 class="text-2xl font-bold mb-3">今日额度已满</h1>
+    <p class="text-slate-600 mb-6">
+      你今天已经生成了 <strong>{{ quota }}</strong> 批文案（{{ quota * 10 }} 条）。<br>
+      明天 0 点重置，或者去看看现有的文案吧～
+    </p>
+    <a href="/copy/today?name={{ name }}"
+       class="inline-block bg-blue-600 text-white px-6 py-3 rounded-xl">
+      📖 回去看今日文案
+    </a>
+  </div>
+</div>
+{% endblock %}

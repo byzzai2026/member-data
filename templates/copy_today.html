@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}今日文案 · {{ name }}{% endblock %}
+{% block body %}
+<div class="max-w-3xl mx-auto px-4 py-6">
+
+  <div class="flex items-center justify-between mb-5">
+    <div>
+      <h1 class="text-2xl font-bold">🤖 {{ name }}的今日文案</h1>
+      <p class="text-sm text-slate-500 mt-1">{{ today }} · 共 {{ copies|length }} 条定制</p>
+    </div>
+    <div class="flex gap-2 text-sm">
+      <a href="/profile/setup?name={{ name }}" class="px-3 py-2 bg-slate-100 rounded-lg hover:bg-slate-200">✏️ 改画像</a>
+      <a href="/copy/refresh?name={{ name }}" class="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">🔄 再生成一批</a>
+    </div>
+  </div>
+
+  {% if copies and copies[0].source == 'mock' %}
+  <div class="bg-amber-50 border-2 border-amber-300 rounded-xl px-4 py-3 mb-5 text-sm">
+    ⚠️ <strong>当前是示例内容</strong>（DeepSeek 账户余额不足或未配置）。充值后刷新即可看到真实定制文案。
+    {% if copies[0].note %}<br>详情: <code class="text-xs">{{ copies[0].note }}</code>{% endif %}
+  </div>
+  {% endif %}
+
+  <p class="text-xs text-slate-400 mb-5">
+    💡 今日已生成 {{ used_batches }}/{{ quota }} 批 · 每批 10 条 · 超过额度次日再试
+  </p>
+
+  <!-- 文案卡片列表 -->
+  <div class="space-y-4">
+    {% for c in copies %}
+    <div class="bg-white rounded-2xl shadow p-5 border-l-4
+                {% if c.platform == '抖音' %}border-rose-500
+                {% elif c.platform == '视频号' %}border-emerald-500
+                {% elif c.platform == '快手' %}border-amber-500
+                {% else %}border-slate-300{% endif %}">
+
+      <div class="flex justify-between items-start mb-3">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold
+                     {% if c.platform == '抖音' %}bg-rose-100 text-rose-700
+                     {% elif c.platform == '视频号' %}bg-emerald-100 text-emerald-700
+                     {% elif c.platform == '快手' %}bg-amber-100 text-amber-700
+                     {% else %}bg-slate-100 text-slate-600{% endif %}">
+          {% if c.platform == '抖音' %}🎬{% elif c.platform == '视频号' %}📱{% elif c.platform == '快手' %}⚡{% endif %}
+          {{ c.platform }}
+        </span>
+        <span class="text-xs text-slate-400">#{{ loop.index }}</span>
+      </div>
+
+      <!-- 钩子 -->
+      <div class="mb-2">
+        <div class="text-xs font-semibold text-slate-500 mb-1">🎣 开头 3 秒钩子</div>
+        <div class="text-base font-bold text-slate-900">{{ c.hook }}</div>
+      </div>
+
+      <!-- 主体 -->
+      <div class="mb-2">
+        <div class="text-xs font-semibold text-slate-500 mb-1">📝 主体内容（30 秒口播）</div>
+        <div class="text-base leading-relaxed text-slate-800">{{ c.content }}</div>
+      </div>
+
+      <!-- CTA -->
+      <div class="mb-2">
+        <div class="text-xs font-semibold text-slate-500 mb-1">📣 结尾号召</div>
+        <div class="text-sm text-blue-700">{{ c.cta }}</div>
+      </div>
+
+      <!-- 标签 -->
+      {% if c.tags %}
+      <div class="text-xs text-slate-500 mt-2">{{ c.tags }}</div>
+      {% endif %}
+
+      <!-- 操作按钮 -->
+      <div class="flex gap-2 mt-4 pt-3 border-t border-slate-100">
+        <button onclick="copyItem({{ c.id }}, this)"
+                class="flex-1 text-sm bg-blue-50 hover:bg-blue-100 text-blue-700 py-2 rounded-lg font-medium">
+          📋 复制全文
+        </button>
+        <a href="/form/video?prefill_name={{ name }}"
+           class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-lg font-medium">
+          ➕ 拍好后去登记
+        </a>
+      </div>
+      <div id="txt-{{ c.id }}" class="hidden">{{ c.hook }}
+
+{{ c.content }}
+
+{{ c.cta }}
+
+{{ c.tags }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if not copies %}
+  <div class="bg-white rounded-2xl shadow p-10 text-center text-slate-500">
+    还没有文案，<a href="/copy/refresh?name={{ name }}" class="text-blue-600">点这里生成</a>
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+async function copyItem(id, btn) {
+  const text = document.getElementById('txt-' + id).innerText;
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.innerText = '✅ 已复制';
+    btn.classList.add('bg-emerald-100', 'text-emerald-700');
+    setTimeout(() => {
+      btn.innerText = '📋 复制全文';
+      btn.classList.remove('bg-emerald-100', 'text-emerald-700');
+    }, 1500);
+    fetch('/copy/used/' + id, {method: 'POST'});
+  } catch(e) {
+    alert('复制失败，请手动复制');
+  }
+}
+</script>
+{% endblock %}

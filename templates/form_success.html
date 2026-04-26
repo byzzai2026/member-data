@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}提交成功 · {{ cfg.site_title }}{% endblock %}
+{% block body_class %}senior{% endblock %}
+{% block body %}
+<div class="max-w-md mx-auto px-4 py-16 text-center">
+  <div class="bg-white rounded-2xl shadow-lg p-10">
+    <div class="success-emoji mb-4">🎉</div>
+    <h1 class="success-title text-emerald-600 mb-3">{{ title }}</h1>
+    <p class="success-body text-slate-500 mb-8">你的数据已同步到大屏 💪</p>
+    <div class="flex flex-col gap-3">
+      <a href="{{ back_url }}" class="success-btn bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold">
+        📝 再填一条
+      </a>
+      <a href="/" class="success-btn bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-semibold">
+        📊 看大屏数据
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

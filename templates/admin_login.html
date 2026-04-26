@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}管理员登录 · {{ cfg.site_title }}{% endblock %}
+{% block body %}
+<div class="max-w-sm mx-auto px-4 py-20">
+  <div class="bg-white rounded-2xl shadow-md p-8">
+    <h1 class="text-xl font-bold mb-6 text-center">⚙️ 管理员登录</h1>
+    {% if error %}<div class="bg-red-50 text-red-600 text-sm rounded-lg px-3 py-2 mb-4">{{ error }}</div>{% endif %}
+    <form method="post" class="space-y-4">
+      <input name="password" type="password" required autofocus
+             placeholder="请输入管理员密码"
+             class="w-full border border-slate-300 rounded-lg px-4 py-3 text-base">
+      <button class="w-full bg-slate-800 hover:bg-black text-white rounded-lg py-3 font-semibold">进入</button>
+    </form>
+    <p class="text-xs text-slate-400 mt-4 text-center">密码在 config.yaml 里</p>
+  </div>
+</div>
+{% endblock %}

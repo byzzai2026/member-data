@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}客资填报 · {{ cfg.site_title }}{% endblock %}
+{% block body_class %}senior{% endblock %}
+{% block body %}
+<div class="max-w-xl mx-auto px-4 py-8">
+  <div class="bg-white rounded-2xl shadow-lg p-8">
+
+    <h1 class="mb-2 flex items-center gap-3">
+      <span class="text-4xl">👥</span>
+      <span>今日客资填报</span>
+    </h1>
+    <p class="hint mb-8">每晚 20:00 前填。填今天引流到企微的人数，只填当日。</p>
+
+    <form method="post" class="space-y-7">
+
+      <div>
+        <label>📅 数据日期</label>
+        <input name="record_date" type="date" value="{{ today }}" required>
+      </div>
+
+      <div>
+        <label>👤 你的姓名<span class="req">*</span></label>
+        <input name="name" required placeholder="请填实名">
+      </div>
+
+      <div>
+        <label>👥 所属小组<span class="req">*</span></label>
+        <select name="team" required>
+          <option value="">—— 请选择你的小组 ——</option>
+          {% for t in cfg.teams %}<option>{{ t }}</option>{% endfor %}
+        </select>
+      </div>
+
+      <div class="bg-emerald-50 rounded-2xl p-5">
+        <label class="text-center block">🔥 今日新增客资人数<span class="req">*</span></label>
+        <input name="count" type="number" min="0" value="0" required
+               style="color:#059669; font-size:36px !important;">
+        <p class="hint mt-3 text-center">今天通过视频引流到企微的人数</p>
+      </div>
+
+      <div>
+        <label>📝 备注（选填）</label>
+        <textarea name="note" rows="2" placeholder="比如：今天哪条视频来的人多、流量来源..."></textarea>
+      </div>
+
+      <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">
+        ✅ 提交客资数据
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

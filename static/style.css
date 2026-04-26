@@ -1,0 +1,92 @@
+/* ════════════════════════════════════════════════════════
+   UI 主题 · 60/70 后友好版
+   调整原则：
+     • 字体基础 18px（普通网站 14-16px）
+     • 输入框/按钮高度 ≥ 56px（老年人手指点击区）
+     • 对比度高（文字 #111，主色 #2563eb 纯色不花哨）
+     • 行间距大（1.7）
+     • 颜色块大，引导清晰
+   改这一个文件就能全站生效
+   ════════════════════════════════════════════════════════ */
+
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Heiti SC", sans-serif;
+  font-size: 17px;
+  line-height: 1.7;
+  color: #111827;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 表单页专用大字号（给 60/70 后用） */
+body.senior {
+  font-size: 19px;
+}
+
+body.senior h1 { font-size: 30px !important; font-weight: 800; }
+body.senior h2 { font-size: 22px !important; font-weight: 700; }
+
+body.senior label {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: #1f2937;
+  margin-bottom: 10px !important;
+  display: block;
+}
+
+body.senior input,
+body.senior select,
+body.senior textarea {
+  font-size: 20px !important;
+  padding: 16px 18px !important;
+  min-height: 58px;
+  border: 2px solid #cbd5e1 !important;
+  border-radius: 12px !important;
+  color: #111827;
+}
+
+body.senior input[type="number"] {
+  text-align: center;
+  font-size: 28px !important;
+  font-weight: 700;
+}
+
+body.senior input:focus,
+body.senior select:focus,
+body.senior textarea:focus {
+  outline: 3px solid #3b82f6 !important;
+  border-color: #3b82f6 !important;
+  background-color: #eff6ff;
+}
+
+body.senior button[type="submit"] {
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  padding: 18px !important;
+  min-height: 64px;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+/* 帮助文字 */
+body.senior .hint {
+  font-size: 16px !important;
+  color: #6b7280;
+  margin-top: 6px;
+}
+
+/* 表单提示（红星 * 更醒目） */
+body.senior .req {
+  color: #ef4444;
+  font-size: 22px;
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+/* 成功页的"大字" */
+body.senior .success-emoji { font-size: 96px !important; }
+body.senior .success-title { font-size: 32px !important; font-weight: 800 !important; }
+body.senior .success-body { font-size: 18px !important; }
+body.senior .success-btn { font-size: 20px !important; padding: 16px 24px !important; }
+
+/* 大屏仪表盘上的数字卡，更醒目 */
+.card-num { font-variant-numeric: tabular-nums; }

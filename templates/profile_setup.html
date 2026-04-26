@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}填一次画像 · {{ cfg.site_title }}{% endblock %}
+{% block body_class %}senior{% endblock %}
+{% block body %}
+<div class="max-w-xl mx-auto px-4 py-8">
+  <div class="bg-white rounded-2xl shadow-lg p-8">
+
+    <h1 class="mb-2 flex items-center gap-3">
+      <span class="text-4xl">🧬</span>
+      <span>填一次画像 · 拿专属文案</span>
+    </h1>
+    <p class="hint mb-6">
+      填完这 8 题，系统就能每天为你定制 <strong class="text-blue-600">10 条独特文案</strong>。<br>
+      只填一次就行，以后都自动给你生成。
+    </p>
+
+    <form method="post" class="space-y-6">
+
+      <div>
+        <label>👤 姓名<span class="req">*</span></label>
+        <input name="name" required value="{{ existing.name if existing else '' }}"
+               placeholder="请填实名">
+        <p class="hint">用于生成后识别你</p>
+      </div>
+
+      <div>
+        <label>🎂 年龄段<span class="req">*</span></label>
+        <select name="age_range" required>
+          <option value="">—— 请选择 ——</option>
+          {% for r in age_ranges %}
+            <option {% if existing and existing.age_range == r %}selected{% endif %}>{{ r }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label>🏠 家乡或当前城市</label>
+        <input name="hometown" value="{{ existing.hometown if existing else '' }}"
+               placeholder="例如：河南郑州">
+        <p class="hint">AI 会根据地域文化调整文案</p>
+      </div>
+
+      <div>
+        <label>💼 过往职业 / 人生经历（很重要！）<span class="req">*</span></label>
+        <textarea name="career" rows="3" required
+                  placeholder="例如：做了 30 年会计，退休 3 年；3 个孩子的妈妈；开过小饭店...">{{ existing.career if existing else '' }}</textarea>
+        <p class="hint">AI 会把你的故事融进文案，越具体越好</p>
+      </div>
+
+      <div>
+        <label>✨ 你擅长聊什么话题（多选用逗号分隔）</label>
+        <input name="strengths" value="{{ existing.strengths if existing else '' }}"
+               placeholder="例如：财富规划, 子女教育, 中年健康, 家庭关系">
+      </div>
+
+      <div>
+        <label>🎭 出镜风格你偏好哪种</label>
+        <select name="style">
+          <option value="">—— 请选择 ——</option>
+          {% for s in styles %}
+            <option {% if existing and existing.style == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label>🎯 还有什么想让 AI 知道的？</label>
+        <textarea name="interests" rows="2"
+                  placeholder="例如：最近想拍和女儿关系的话题 / 我喜欢讲真实故事 / 不想涉及婚姻">{{ existing.interests if existing else '' }}</textarea>
+      </div>
+
+      <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl">
+        ✅ {% if existing %}更新画像{% else %}生成我的第一批文案{% endif %} →
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

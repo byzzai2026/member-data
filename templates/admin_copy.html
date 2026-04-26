@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}文案智能体后台 · {{ cfg.site_title }}{% endblock %}
+{% block body %}
+<div class="max-w-7xl mx-auto px-6 py-8">
+
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold">🤖 文案智能体后台</h1>
+    <div class="flex gap-2 text-sm">
+      <a href="/admin" class="px-3 py-2 bg-slate-200 rounded-lg">← 回管理首页</a>
+    </div>
+  </div>
+
+  <!-- 数据概览 -->
+  <div class="grid grid-cols-4 gap-4 mb-6">
+    <div class="bg-white rounded-2xl p-5 shadow">
+      <div class="text-sm text-slate-500">已生成过</div>
+      <div class="text-2xl font-bold mt-1">{{ stats.users or 0 }} 人</div>
+    </div>
+    <div class="bg-white rounded-2xl p-5 shadow">
+      <div class="text-sm text-slate-500">累计文案</div>
+      <div class="text-2xl font-bold mt-1">{{ stats.total or 0 }} 条</div>
+    </div>
+    <div class="bg-white rounded-2xl p-5 shadow">
+      <div class="text-sm text-slate-500">LLM 真实</div>
+      <div class="text-2xl font-bold mt-1 text-emerald-600">{{ stats.llm_count or 0 }}</div>
+    </div>
+    <div class="bg-white rounded-2xl p-5 shadow">
+      <div class="text-sm text-slate-500">Mock 兜底</div>
+      <div class="text-2xl font-bold mt-1 text-amber-600">{{ stats.mock_count or 0 }}</div>
+    </div>
+  </div>
+
+  <!-- 爆款素材库 -->
+  <div class="bg-white rounded-2xl p-6 shadow mb-6">
+    <h2 class="text-lg font-bold mb-4">🔥 爆款素材库（喂给 AI 的参考）</h2>
+
+    <form method="post" class="grid grid-cols-12 gap-2 mb-5">
+      <input type="hidden" name="action" value="add">
+      <input name="content" placeholder="爆款文案/标题（必填）"
+             class="col-span-6 border rounded-lg px-3 py-2" required>
+      <select name="platform" class="col-span-2 border rounded-lg px-3 py-2">
+        <option>抖音</option><option>视频号</option><option>快手</option><option>小红书</option>
+      </select>
+      <input name="likes" type="number" placeholder="点赞数"
+             class="col-span-2 border rounded-lg px-3 py-2">
+      <button class="col-span-2 bg-blue-600 text-white rounded-lg font-medium">＋ 添加</button>
+    </form>
+
+    <div class="max-h-96 overflow-y-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-slate-500 border-b">
+            <th class="py-2">内容</th><th>平台</th><th>点赞</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in samples %}
+          <tr class="border-b hover:bg-slate-50">
+            <td class="py-2 pr-3">{{ s.content[:80] }}{% if s.content|length > 80 %}...{% endif %}</td>
+            <td>{{ s.platform }}</td>
+            <td>{{ s.likes }}</td>
+            <td>
+              <form method="post" onsubmit="return confirm('确认删除？')" class="inline">
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="id" value="{{ s.id }}">
+                <button class="text-red-500 text-xs">删除</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="text-center text-slate-400 py-4">暂无 · 先加 10-20 条试试</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 最近生成记录 -->
+  <div class="bg-white rounded-2xl p-6 shadow">
+    <h2 class="text-lg font-bold mb-4">📝 最近生成（30 条）</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-slate-500 border-b">
+            <th class="py-2">时间</th><th>学员</th><th>日期</th>
+            <th>平台</th><th>钩子</th><th>源</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in recent %}
+          <tr class="border-b hover:bg-slate-50">
+            <td class="py-2 text-xs text-slate-500">{{ c.created_at[11:19] if c.created_at else '' }}</td>
+            <td class="font-medium">{{ c.for_name }}</td>
+            <td>{{ c.for_date }}</td>
+            <td>{{ c.platform }}</td>
+            <td class="pr-3">{{ c.hook[:40] }}{% if c.hook and c.hook|length > 40 %}...{% endif %}</td>
+            <td>
+              {% if c.source == 'llm' %}<span class="text-emerald-600">LLM</span>
+              {% else %}<span class="text-amber-600">mock</span>{% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-slate-400 py-4">还没有学员生成过</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

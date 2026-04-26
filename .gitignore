@@ -1,0 +1,26 @@
+# 数据库（每个环境独立）
+data.db
+*.db-journal
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+
+# Mac
+.DS_Store
+
+# 日志
+*.log
+nohup.out
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+
+# 临时
+/tmp/

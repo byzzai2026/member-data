@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}视频数据提交 · {{ cfg.site_title }}{% endblock %}
+{% block body_class %}senior{% endblock %}
+{% block body %}
+<div class="max-w-xl mx-auto px-4 py-8">
+  <div class="bg-white rounded-2xl shadow-lg p-8">
+
+    <h1 class="mb-2 flex items-center gap-3">
+      <span class="text-4xl">📹</span>
+      <span>今日视频数据</span>
+    </h1>
+    <p class="hint mb-6">每晚 22:00 前提交。<strong>三个平台都要填</strong>，没发就填 <strong class="text-red-500">0</strong>。</p>
+
+    <form method="post" class="space-y-6" id="videoForm">
+
+      <div>
+        <label>📅 数据日期</label>
+        <input name="record_date" type="date" value="{{ today }}" required>
+      </div>
+
+      <div>
+        <label>👤 你的姓名<span class="req">*</span></label>
+        <input name="name" required placeholder="请填实名">
+      </div>
+
+      <div>
+        <label>👥 所属小组<span class="req">*</span></label>
+        <select name="team" required>
+          <option value="">—— 请选择你的小组 ——</option>
+          {% for t in cfg.teams %}<option>{{ t }}</option>{% endfor %}
+        </select>
+      </div>
+
+      <!-- ───── 三平台独立卡片 ───── -->
+      <div class="space-y-4">
+
+        <!-- 抖音 -->
+        <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-12 h-12 bg-rose-500 text-white rounded-xl flex items-center justify-center text-2xl">🎬</div>
+            <div>
+              <div class="text-lg font-bold text-rose-900">抖音 · 今日发布</div>
+              <div class="text-sm text-rose-700">没发就填 0</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <input name="douyin_count" type="number" min="0" inputmode="numeric" required
+                   class="flex-1 text-center" placeholder="请填数字" style="font-size:30px !important;">
+            <span class="text-lg font-semibold text-rose-900">条</span>
+          </div>
+          <div class="flex gap-2 mt-3">
+            <button type="button" class="quick" data-field="douyin_count" data-v="0">今天没发</button>
+            <button type="button" class="quick" data-field="douyin_count" data-v="1">1 条</button>
+            <button type="button" class="quick" data-field="douyin_count" data-v="3">3 条</button>
+            <button type="button" class="quick" data-field="douyin_count" data-v="5">5 条</button>
+          </div>
+        </div>
+
+        <!-- 视频号 -->
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-12 h-12 bg-emerald-500 text-white rounded-xl flex items-center justify-center text-2xl">📱</div>
+            <div>
+              <div class="text-lg font-bold text-emerald-900">视频号 · 今日发布</div>
+              <div class="text-sm text-emerald-700">没发就填 0</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <input name="shipinhao_count" type="number" min="0" inputmode="numeric" required
+                   class="flex-1 text-center" placeholder="请填数字" style="font-size:30px !important;">
+            <span class="text-lg font-semibold text-emerald-900">条</span>
+          </div>
+          <div class="flex gap-2 mt-3">
+            <button type="button" class="quick" data-field="shipinhao_count" data-v="0">今天没发</button>
+            <button type="button" class="quick" data-field="shipinhao_count" data-v="1">1 条</button>
+            <button type="button" class="quick" data-field="shipinhao_count" data-v="3">3 条</button>
+            <button type="button" class="quick" data-field="shipinhao_count" data-v="5">5 条</button>
+          </div>
+        </div>
+
+        <!-- 快手 -->
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-12 h-12 bg-amber-500 text-white rounded-xl flex items-center justify-center text-2xl">⚡</div>
+            <div>
+              <div class="text-lg font-bold text-amber-900">快手 · 今日发布</div>
+              <div class="text-sm text-amber-700">没发就填 0</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <input name="kuaishou_count" type="number" min="0" inputmode="numeric" required
+                   class="flex-1 text-center" placeholder="请填数字" style="font-size:30px !important;">
+            <span class="text-lg font-semibold text-amber-900">条</span>
+          </div>
+          <div class="flex gap-2 mt-3">
+            <button type="button" class="quick" data-field="kuaishou_count" data-v="0">今天没发</button>
+            <button type="button" class="quick" data-field="kuaishou_count" data-v="1">1 条</button>
+            <button type="button" class="quick" data-field="kuaishou_count" data-v="3">3 条</button>
+            <button type="button" class="quick" data-field="kuaishou_count" data-v="5">5 条</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 今日合计预览 -->
+      <div class="bg-slate-900 text-white rounded-2xl p-5 text-center">
+        <div class="text-sm opacity-80">今日三平台合计</div>
+        <div class="text-4xl font-black mt-1"><span id="totalNum">0</span> 条</div>
+      </div>
+
+      <div>
+        <label>📝 备注（选填）</label>
+        <textarea name="note" rows="2" placeholder="今天有爆款？遇到问题？..."></textarea>
+      </div>
+
+      <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl">
+        ✅ 提交今日数据
+      </button>
+    </form>
+  </div>
+</div>
+
+<style>
+  .quick {
+    flex: 1;
+    padding: 10px 8px;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    background: white;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .quick:hover { background: #eff6ff; border-color: #3b82f6; }
+  .quick:active { transform: scale(0.97); }
+</style>
+
+<script>
+  // 快捷按钮：点一下就填对应数字
+  document.querySelectorAll('.quick').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.querySelector(`[name="${btn.dataset.field}"]`);
+      input.value = btn.dataset.v;
+      input.dispatchEvent(new Event('input'));
+    });
+  });
+
+  // 实时合计三平台数字
+  const fields = ['douyin_count', 'shipinhao_count', 'kuaishou_count'];
+  function updateTotal() {
+    let sum = 0;
+    fields.forEach(f => {
+      const v = parseInt(document.querySelector(`[name="${f}"]`).value) || 0;
+      sum += v;
+    });
+    document.getElementById('totalNum').innerText = sum;
+  }
+  fields.forEach(f => {
+    document.querySelector(`[name="${f}"]`).addEventListener('input', updateTotal);
+  });
+</script>
+{% endblock %}

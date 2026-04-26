@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}AI 文案智能体 · {{ cfg.site_title }}{% endblock %}
+{% block body_class %}senior{% endblock %}
+{% block body %}
+<div class="max-w-md mx-auto px-4 py-12">
+  <div class="bg-white rounded-2xl shadow-lg p-8 text-center">
+    <div class="text-6xl mb-4">🤖</div>
+    <h1 class="mb-2">AI 文案智能体</h1>
+    <p class="hint mb-8">每天为你生成 10 条专属短视频文案 · 30 秒口播</p>
+
+    <form method="get" action="/copy/today" class="space-y-5">
+      <input name="name" required placeholder="请输入你的姓名"
+             class="text-center">
+      <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl">
+        🚀 看我的今日文案
+      </button>
+    </form>
+
+    <p class="hint mt-6">
+      第一次用？<br>
+      系统会先让你填一次画像（8 道题，30 秒搞定），<br>
+      之后每天打开就能看到专属推送。
+    </p>
+  </div>
+</div>
+{% endblock %}

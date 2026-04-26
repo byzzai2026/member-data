@@ -1,0 +1,64 @@
+# ═══════════════════════════════════════════════════════
+#  📝 周子AI · 流量数据管理系统 · 配置文件
+#  所有能改的参数都在这里，改完重启程序就生效
+# ═══════════════════════════════════════════════════════
+
+# 系统标题（浏览器顶部/所有页面显示）
+site_title: "周子AI · 流量数据管理"
+
+# 业务目标
+goal:
+  deadline: "2026-05-28"          # 截止日期（YYYY-MM-DD）
+  target_videos: 100000           # 目标视频数
+  target_credits: 100000          # 目标客资数（引流到企微）
+
+# 团队/小组列表（学员填表单时会出现在下拉里）
+teams:
+  - "一组"
+  - "二组"
+  - "三组"
+  - "四组"
+  - "五组"
+  - "六组"
+  # 添加新组：直接加一行
+
+# 平台列表（学员选平台时的选项）
+platforms:
+  - "抖音"
+  - "视频号"
+  - "快手"
+  # 其他：小红书、B站、YouTube、TikTok
+
+# 归属ID 分类（OPC 学员归因）
+attribution_ids:
+  - name: "BZBB"
+    desc: "3980 学员"
+  - name: "YWBB"
+    desc: "10000 学员"
+  - name: "OPC1"
+    desc: "OPC 创业辅导班"
+  - name: "OPC2"
+    desc: "OPC 创业合伙人"
+  - name: "JASI"
+    desc: "JourneyASI"
+
+# 管理员后台访问密码（改成你自己的）
+admin_password: "byzzai2026"
+
+# DeepSeek API Key（没钱时自动回退 mock 文案）
+# 充值：https://platform.deepseek.com
+deepseek_api_key: "sk-7e8e5725a96f4d65b6349132bb7085b2"
+
+# 每人每天最多生成几次（防止学员刷爆 API）
+copy_daily_quota: 3
+# 每次生成几条
+copy_per_batch: 10
+
+# Web 服务配置
+server:
+  host: "0.0.0.0"                 # 对外部可访问
+  port: 8000
+  debug: false                    # 调试时改成 true 看错误细节
+
+# 服务对外访问的基础 URL（部署后改成真实域名）
+base_url: "http://localhost:8000"

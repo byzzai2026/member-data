@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}管理后台 · {{ cfg.site_title }}{% endblock %}
+{% block body %}
+<div class="max-w-7xl mx-auto px-6 py-8">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold">⚙️ 管理后台</h1>
+    <div class="flex gap-2 text-sm">
+      <a href="/admin/copy" class="px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">🤖 文案智能体</a>
+      <a href="/" class="px-3 py-2 bg-slate-200 rounded-lg hover:bg-slate-300">← 返回大屏</a>
+      <a href="/admin/logout" class="px-3 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600">退出</a>
+    </div>
+  </div>
+
+  <!-- 数据概览 -->
+  <div class="grid grid-cols-3 gap-4 mb-6">
+    <div class="bg-white rounded-2xl p-6 shadow">
+      <div class="text-sm text-slate-500">账号报备</div>
+      <div class="text-3xl font-bold mt-1">{{ counts.accounts }}</div>
+      <a href="/admin/export/accounts" class="text-xs text-blue-600 mt-3 inline-block">📥 导出 CSV</a>
+    </div>
+    <div class="bg-white rounded-2xl p-6 shadow">
+      <div class="text-sm text-slate-500">视频提交</div>
+      <div class="text-3xl font-bold mt-1">{{ counts.videos }}</div>
+      <a href="/admin/export/videos" class="text-xs text-blue-600 mt-3 inline-block">📥 导出 CSV</a>
+    </div>
+    <div class="bg-white rounded-2xl p-6 shadow">
+      <div class="text-sm text-slate-500">客资填报</div>
+      <div class="text-3xl font-bold mt-1">{{ counts.credits }}</div>
+      <a href="/admin/export/credits" class="text-xs text-blue-600 mt-3 inline-block">📥 导出 CSV</a>
+    </div>
+  </div>
+
+  <!-- 最近视频 -->
+  <div class="bg-white rounded-2xl p-6 shadow mb-6">
+    <h2 class="text-lg font-bold mb-4">📹 最近视频提交（20 条）</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-slate-500 border-b">
+            <th class="py-2">日期</th><th>姓名</th><th>组</th>
+            <th>抖音</th><th>视频号</th><th>快手</th><th>合计</th>
+            <th>备注</th><th>提交时间</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in recent_videos %}
+          <tr class="border-b hover:bg-slate-50">
+            <td class="py-2">{{ r.record_date }}</td>
+            <td>{{ r.name }}</td>
+            <td>{{ r.team }}</td>
+            <td>{{ r.douyin_count }}</td>
+            <td>{{ r.shipinhao_count }}</td>
+            <td>{{ r.kuaishou_count }}</td>
+            <td class="font-semibold">{{ r.douyin_count + r.shipinhao_count + r.kuaishou_count }}</td>
+            <td class="text-slate-400">{{ r.note or '' }}</td>
+            <td class="text-slate-400">{{ r.created_at }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="9" class="text-center text-slate-400 py-6">暂无数据</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 最近客资 -->
+  <div class="bg-white rounded-2xl p-6 shadow">
+    <h2 class="text-lg font-bold mb-4">👥 最近客资填报（20 条）</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-slate-500 border-b">
+            <th class="py-2">日期</th><th>姓名</th><th>组</th>
+            <th>客资数</th><th>备注</th><th>提交时间</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in recent_credits %}
+          <tr class="border-b hover:bg-slate-50">
+            <td class="py-2">{{ r.record_date }}</td>
+            <td>{{ r.name }}</td>
+            <td>{{ r.team }}</td>
+            <td class="font-semibold text-emerald-600">{{ r.count }}</td>
+            <td class="text-slate-400">{{ r.note or '' }}</td>
+            <td class="text-slate-400">{{ r.created_at }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-slate-400 py-6">暂无数据</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

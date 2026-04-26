@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}账号报备 · {{ cfg.site_title }}{% endblock %}
+{% block body_class %}senior{% endblock %}
+{% block body %}
+<div class="max-w-xl mx-auto px-4 py-8">
+  <div class="bg-white rounded-2xl shadow-lg p-8">
+
+    <h1 class="mb-2 flex items-center gap-3">
+      <span class="text-4xl">📋</span>
+      <span>账号报备</span>
+    </h1>
+    <p class="hint mb-8">
+      每个平台账号填<strong>一次</strong>，填过就不用再填。<br>
+      比如你有抖音、视频号、快手 3 个账号，就各填一次。
+    </p>
+
+    <form method="post" class="space-y-7">
+
+      <div>
+        <label>👤 运营人姓名<span class="req">*</span></label>
+        <input name="name" required placeholder="请填实名">
+      </div>
+
+      <div>
+        <label>👥 所属小组<span class="req">*</span></label>
+        <select name="team" required>
+          <option value="">—— 请选择你的小组 ——</option>
+          {% for t in cfg.teams %}<option>{{ t }}</option>{% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label>📺 这个账号的平台<span class="req">*</span></label>
+        <select name="platform" required>
+          <option value="">—— 请选择 ——</option>
+          {% for p in cfg.platforms %}<option>{{ p }}</option>{% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label>✏️ 账号昵称</label>
+        <input name="account_name" placeholder="例如：小白的日常分享">
+      </div>
+
+      <div>
+        <label>🆔 账号 ID / 号</label>
+        <input name="account_id" placeholder="抖音号、快手号、视频号 ID">
+        <p class="hint">在你账号"个人主页"可以看到</p>
+      </div>
+
+      <div>
+        <label>🔗 账号主页链接</label>
+        <input name="profile_url" type="url" placeholder="https://...">
+        <p class="hint">打开你的账号主页，复制网址栏那串地址</p>
+      </div>
+
+      <div>
+        <label>👥 目前粉丝量</label>
+        <input name="followers" type="number" min="0" value="0">
+      </div>
+
+      <div>
+        <label>🏷 你的归属 ID（选填）</label>
+        <select name="attribution">
+          <option value="">—— 暂不选 ——</option>
+          {% for a in cfg.attribution_ids %}<option value="{{ a.name }}">{{ a.name }} · {{ a.desc }}</option>{% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label>📝 备注（选填）</label>
+        <textarea name="note" rows="2"></textarea>
+      </div>
+
+      <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl">
+        ✅ 提交报备
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

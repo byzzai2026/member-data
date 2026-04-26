@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}📊 大屏仪表盘 · {{ cfg.site_title }}{% endblock %}
+{% block body %}
+<div class="max-w-7xl mx-auto px-6 py-8">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-3xl font-bold text-slate-900">📊 {{ cfg.site_title }}</h1>
+      <p class="text-slate-500 text-sm mt-1">目标：{{ cfg.goal.deadline }} · 实时数据</p>
+    </div>
+    <div class="flex gap-2 text-sm">
+      <a href="/copy/today" class="px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">🤖 AI 文案</a>
+      <a href="/form/video" class="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">📝 提交视频</a>
+      <a href="/form/credit" class="px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">👥 提交客资</a>
+      <a href="/admin" class="px-3 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-700">⚙ 管理</a>
+    </div>
+  </div>
+
+  <!-- 顶部四个大数字卡 -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="bg-gradient-to-br from-orange-500 to-red-600 text-white rounded-2xl p-6 shadow-lg">
+      <div class="text-sm opacity-80">距 {{ cfg.goal.deadline }}</div>
+      <div class="text-5xl font-black mt-2" id="c-days">—</div>
+      <div class="text-sm mt-1 opacity-90">天</div>
+    </div>
+    <div class="bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-2xl p-6 shadow-lg">
+      <div class="text-sm opacity-80">累计视频</div>
+      <div class="text-4xl font-black mt-2" id="c-videos">—</div>
+      <div class="text-sm mt-1 opacity-90">目标 {{ cfg.goal.target_videos }}</div>
+    </div>
+    <div class="bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl p-6 shadow-lg">
+      <div class="text-sm opacity-80">累计客资</div>
+      <div class="text-4xl font-black mt-2" id="c-credits">—</div>
+      <div class="text-sm mt-1 opacity-90">目标 {{ cfg.goal.target_credits }}</div>
+    </div>
+    <div class="bg-gradient-to-br from-purple-500 to-fuchsia-600 text-white rounded-2xl p-6 shadow-lg">
+      <div class="text-sm opacity-80">今日活跃创作者</div>
+      <div class="text-4xl font-black mt-2" id="c-creators">—</div>
+      <div class="text-sm mt-1 opacity-90">今日视频 <span id="c-today-videos">0</span></div>
+    </div>
+  </div>
+
+  <!-- 进度条 -->
+  <div class="grid md:grid-cols-2 gap-4 mb-6">
+    <div class="bg-white rounded-2xl p-6 shadow">
+      <div class="flex justify-between text-sm mb-2">
+        <span>📹 视频目标进度</span>
+        <span class="text-slate-500" id="p-videos-text">—</span>
+      </div>
+      <div class="h-4 bg-slate-100 rounded-full overflow-hidden">
+        <div id="p-videos-bar" class="h-full bg-gradient-to-r from-blue-500 to-indigo-600 transition-all" style="width:0%"></div>
+      </div>
+      <p class="text-xs text-slate-400 mt-2">按当前进度，日均需 <span id="dt-videos">—</span> 条才能达标</p>
+    </div>
+    <div class="bg-white rounded-2xl p-6 shadow">
+      <div class="flex justify-between text-sm mb-2">
+        <span>👥 客资目标进度</span>
+        <span class="text-slate-500" id="p-credits-text">—</span>
+      </div>
+      <div class="h-4 bg-slate-100 rounded-full overflow-hidden">
+        <div id="p-credits-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-600 transition-all" style="width:0%"></div>
+      </div>
+      <p class="text-xs text-slate-400 mt-2">按当前进度，日均需 <span id="dt-credits">—</span> 条才能达标</p>
+    </div>
+  </div>
+
+  <!-- 今日大盘 + 三平台分布 -->
+  <div class="grid md:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white rounded-2xl p-6 shadow md:col-span-2">
+      <h2 class="text-lg font-bold mb-4">📈 近 14 天趋势</h2>
+      <canvas id="chart-trend" height="120"></canvas>
+    </div>
+    <div class="bg-white rounded-2xl p-6 shadow">
+      <h2 class="text-lg font-bold mb-4">📺 今日三平台</h2>
+      <canvas id="chart-platform" height="200"></canvas>
+    </div>
+  </div>
+
+  <!-- TOP 榜 + 组别排行 -->
+  <div class="grid md:grid-cols-3 gap-4">
+    <div class="bg-white rounded-2xl p-6 shadow">
+      <h2 class="text-lg font-bold mb-4">🏆 个人发布 TOP 10</h2>
+      <ol class="space-y-2 text-sm" id="top-videos"></ol>
+    </div>
+    <div class="bg-white rounded-2xl p-6 shadow">
+      <h2 class="text-lg font-bold mb-4">🔥 个人客资 TOP 10</h2>
+      <ol class="space-y-2 text-sm" id="top-credits"></ol>
+    </div>
+    <div class="bg-white rounded-2xl p-6 shadow">
+      <h2 class="text-lg font-bold mb-4">👥 各组视频量</h2>
+      <ol class="space-y-2 text-sm" id="team-stats"></ol>
+    </div>
+  </div>
+</div>
+
+<script>
+async function load() {
+  const r = await fetch('/api/stats');
+  const d = await r.json();
+
+  const num = n => (n || 0).toLocaleString('zh-CN');
+
+  // 卡片
+  document.getElementById('c-days').innerText = d.days_left;
+  document.getElementById('c-videos').innerText = num(d.total_videos);
+  document.getElementById('c-credits').innerText = num(d.total_credits);
+  document.getElementById('c-creators').innerText = num(d.today.creators);
+  document.getElementById('c-today-videos').innerText = num(d.today.videos);
+
+  // 进度条
+  document.getElementById('p-videos-text').innerText = d.progress_videos + '%';
+  document.getElementById('p-videos-bar').style.width = Math.min(d.progress_videos, 100) + '%';
+  document.getElementById('p-credits-text').innerText = d.progress_credits + '%';
+  document.getElementById('p-credits-bar').style.width = Math.min(d.progress_credits, 100) + '%';
+  document.getElementById('dt-videos').innerText = num(d.daily_target_videos);
+  document.getElementById('dt-credits').innerText = num(d.daily_target_credits);
+
+  // 近 14 天趋势
+  new Chart(document.getElementById('chart-trend'), {
+    type: 'line',
+    data: {
+      labels: d.trend.days.map(x => x.slice(5)),
+      datasets: [
+        { label: '视频', data: d.trend.videos, borderColor: '#3b82f6', tension: 0.3, fill: false },
+        { label: '客资', data: d.trend.credits_values, borderColor: '#10b981', tension: 0.3, fill: false },
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  // 三平台饼图
+  const plat = d.today.by_platform;
+  new Chart(document.getElementById('chart-platform'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(plat),
+      datasets: [{ data: Object.values(plat), backgroundColor: ['#ef4444', '#22c55e', '#f59e0b'] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+  });
+
+  // TOP 榜
+  const fillList = (id, arr, suffix) => {
+    const el = document.getElementById(id);
+    el.innerHTML = arr.length ? arr.map((r, i) => `
+      <li class="flex justify-between items-center py-1 border-b border-slate-100 last:border-0">
+        <span><span class="text-slate-400 mr-2">#${i + 1}</span>${r.name}</span>
+        <span class="font-semibold">${num(r.value)}${suffix || ''}</span>
+      </li>
+    `).join('') : '<li class="text-slate-400 text-sm">暂无数据</li>';
+  };
+  fillList('top-videos', d.top_videos, ' 条');
+  fillList('top-credits', d.top_credits, ' 条');
+  fillList('team-stats', d.teams.map(t => ({ name: `${t.name}（${t.people} 人）`, value: t.videos })), ' 条');
+}
+
+load();
+setInterval(load, 30000);  // 每 30 秒自动刷新一次
+</script>
+{% endblock %}

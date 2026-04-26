@@ -1,3 +1,7 @@
+# 敏感配置 —— 永不提交（部署用环境变量代替）
+config.yaml
+.env
+
 # 数据库（每个环境独立）
 data.db
 *.db-journal
